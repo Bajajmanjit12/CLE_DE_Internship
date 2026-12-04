@@ -49,8 +49,6 @@ The repository is organized into folders based on the learning modules, assignme
 - **Program:** Celebal Learning Engagement Program (CLE)
 - **Organization:** Celebal Technologies
 - **Domain:** Data Engineering
-- **Duration:** 8 Weeks
-- **Internship Period:** 15 June 2026 – 15 August 2026
 
 ## Purpose
 
