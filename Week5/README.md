@@ -1,116 +1,98 @@
-# Week 5 – Code Design Principles
+# Retail Data Modelling Project
 
-## 1. Objective
+## 1. Project Overview
 
-The objective of this assignment was to understand and implement basic Code Design Principles using Python. The focus was on writing modular, reusable, maintainable, and testable code.
+This project demonstrates the design and implementation of a retail data model using Microsoft SQL Server. It covers OLTP database design, normalization, OLAP data warehousing, Star Schema modelling, ETL operations, and Slowly Changing Dimension (SCD) Type 2.
 
-## 2. Tools and Technologies Used
+## 2. Technologies Used
 
-- **Visual Studio Code:** Python code development and editing.
-- **Python:** Implementation of the sales processing module.
-- **pytest:** Unit testing.
-- **Ruff:** Code linting and import organization.
-- **Virtual Environment (venv):** Managing project dependencies.
+- Microsoft SQL Server
+- SQL Server Management Studio (SSMS)
+- Draw.io (diagrams.net)
+- Visual Studio Code
+- Git and GitHub
 
 ## 3. Project Structure
 
 ```text
-Week5/
+Data_Modelling/
 │
-├── src/
-│   └── sales_processor.py
+├── README.md
+├── sql/
+│   ├── 02_create_oltp_tables.sql
+│   ├── 03_insert_sample_data.sql
+│   ├── 04_oltp_joins.sql
+│   ├── 05_normalization_demo.sql
+│   ├── 06_create_star_schema.sql
+│   ├── 07_load_dimensions.sql
+│   ├── 08_load_fact_sales.sql
+│   └── 09_scd_type2.sql
 │
-├── tests/
-│   └── test_sales_processor.py
+├── diagrams/
+│   ├── OLTP_ERD.drawio
+│   ├── OLTP_ERD.png
+│   ├── OLAP_Star_Schema.drawio
+│   └── OLAP_Star_Schema.png
 │
-├── config.py
-├── requirements.txt
-└── README.md
+└── screenshots/
 ```
 
-## 4. Assignment Implementation
+## 4. OLTP Database Design
 
-A simple Sales Processing Module was developed to calculate the final sales amount using price, quantity, discount, and tax.
+The transactional database is named `RetailDataWarehouse`.
 
-The implementation includes:
+It contains five normalized tables:
 
-- Calculating the subtotal using price and quantity.
-- Applying a discount when the minimum purchase amount is reached.
-- Calculating tax on the discounted amount.
-- Calculating the final sales amount.
-- Separating configuration values from business logic.
-- Writing unit tests for individual functions.
-- Checking code quality using Ruff.
+1. Customers
+2. Categories
+3. Products
+4. Orders
+5. OrderItems
 
-## 5. Code Design Principles Covered
+Primary keys and foreign keys establish relationships between the tables.
 
-| Principle | Where It Is Implemented | Explanation |
-|---|---|---|
-| Modular Code | `src/sales_processor.py` | The program is divided into separate functions for subtotal, discount, tax, and final amount calculations. |
-| DRY (Don't Repeat Yourself) | `src/sales_processor.py` | Reusable functions avoid repeating calculation logic. |
-| SOLID – Single Responsibility Principle | `src/sales_processor.py` | Each function performs one specific task, such as calculating tax or discount. |
-| Configuration vs. Code | `config.py` | Tax rate, discount rate, and minimum discount amount are stored separately from business logic. |
-| Unit Testing | `tests/test_sales_processor.py` | pytest tests individual functions to verify that they return expected results. |
-| Code Linting | Entire project | Ruff checks code quality and import organization. |
+## 5. Normalization
 
-**Note:** This assignment demonstrates basic SOLID concepts, particularly the Single Responsibility Principle. It does not implement all five SOLID principles.
+The project demonstrates the principles of:
 
-## 6. Unit Testing
+- First Normal Form (1NF): Atomic values in each column.
+- Second Normal Form (2NF): No partial dependency on a composite candidate key.
+- Third Normal Form (3NF): No transitive dependency of non-key attributes.
 
-The following five test cases were implemented:
+## 6. OLAP Star Schema
 
-1. `test_calculate_subtotal()` – checks subtotal calculation.
-2. `test_calculate_discount()` – checks discount calculation.
-3. `test_no_discount()` – verifies that no discount is applied below the minimum amount.
-4. `test_calculate_tax()` – checks tax calculation.
-5. `test_final_amount()` – verifies the final sales amount.
+The analytical database is named `RetailDW`.
 
-### Test Execution
+It contains:
 
-Command:
+- `FactSales` — stores sales measures and dimension keys.
+- `DimCustomer` — stores customer details and historical versions.
+- `DimProduct` — stores product and category information.
+- `DimDate` — stores calendar attributes.
 
-```bash
-python -m pytest -v
-```
+**Fact table grain:** One row represents one product line within an order.
 
-Result:
+## 7. ETL Process
 
-```text
-5 passed in 0.18s
-```
+Data is extracted from the OLTP database, transformed through SQL joins and calculations, and loaded into the warehouse dimension and fact tables.
 
-All five test cases passed successfully.
+The sales amount is calculated as:
 
-## 7. Code Quality Check
+`SalesAmount = Quantity × UnitPrice`
 
-Ruff was used to identify and fix import-order issues.
+## 8. Slowly Changing Dimension Type 2
 
-Commands:
+SCD Type 2 preserves historical changes in customer information.
 
-```bash
-ruff check . --fix
-ruff check .
-```
+When a customer's city changes:
 
-The initial linting check identified two import-order issues. They were automatically corrected using Ruff.
+1. The previous record is marked as historical (`IsCurrent = 0`).
+2. Its end date is updated.
+3. A new record is inserted with a new surrogate key.
+4. The new record is marked current (`IsCurrent = 1`).
 
-Final result:
+This maintains customer history without overwriting the previous version.
 
-```text
-All checks passed!
-```
+## 9. Project Outcome
 
-## 8. Learning Outcomes
-
-Through this assignment, I learned:
-
-- How to divide a Python program into smaller reusable functions.
-- How to avoid duplicate code using the DRY principle.
-- How to apply the Single Responsibility Principle.
-- How to separate configuration values from business logic.
-- How to write and execute unit tests using pytest.
-- How to identify and fix code-quality issues using Ruff.
-
-## 9. Conclusion
-
-Successfully developed a modular and tested Python Sales Processing Module by applying basic Code Design Principles. All five unit tests passed, and the project passed the final Ruff linting check.
+The project demonstrates how transactional data can be transformed into an analytical Star Schema for reporting and historical analysis using Microsoft SQL Server.
